@@ -1,7 +1,7 @@
 // CACHE の版と FILES は、ビルド時に vite.config.ts が埋める
-const CACHE = 'kifu-app-e7562c1d43'
+const CACHE = 'kifu-app-69652b1558'
 const SHARED = 'kifu-shared'
-const FILES = ["./","assets/index-DrIDMEnJ.js","assets/import.worker-4fn31FB_.js","assets/index-awQfd1MF.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
+const FILES = ["./","assets/index-Thbuhzez.js","assets/import.worker-6CksDnpm.js","assets/index-DaHR9F1U.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))
