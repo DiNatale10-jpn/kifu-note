@@ -1,7 +1,7 @@
 // CACHE の版と FILES は、ビルド時に vite.config.ts が埋める
-const CACHE = 'kifu-app-bd5514bdcb'
+const CACHE = 'kifu-app-1e722b053f'
 const SHARED = 'kifu-shared'
-const FILES = ["./","assets/index-DjV6r_Fi.js","assets/import.worker-6CksDnpm.js","assets/index-DaHR9F1U.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
+const FILES = ["./","assets/index-DxH1kFlZ.js","assets/import.worker-CGYJSPiY.js","assets/index-DWmVPkRT.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
 
 /**
  * 新しい版をそろえて保存する。GitHub Pages は10分間のキャッシュを許すので、必ずサーバーから取り直す。
@@ -43,8 +43,10 @@ async function receive(request) {
     const text = form.get('text') || form.get('url') || form.get('title')
     if (text) items.push(new File([text], '共有された文字.txt'))
   }
+  // 動画の題名は件名に入ることがある
+  const title = encodeURIComponent(form.get('title') || '')
   const stamp = Date.now()
-  await Promise.all(items.map((f, i) => cache.put(new URL(`shared/${stamp}-${i}`, scope), new Response(f, { headers: { 'x-name': encodeURIComponent(f.name || '') } }))))
+  await Promise.all(items.map((f, i) => cache.put(new URL(`shared/${stamp}-${i}`, scope), new Response(f, { headers: { 'x-name': encodeURIComponent(f.name || ''), 'x-title': title } }))))
   return Response.redirect(new URL('./?shared', scope), 303)
 }
 
