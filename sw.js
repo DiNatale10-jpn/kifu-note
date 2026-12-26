@@ -1,7 +1,7 @@
 // CACHE の版と FILES は、ビルド時に vite.config.ts が埋める
-const CACHE = 'kifu-app-1bcafddb0e'
+const CACHE = 'kifu-app-bd5514bdcb'
 const SHARED = 'kifu-shared'
-const FILES = ["./","assets/index-LANAe9LK.js","assets/import.worker-6CksDnpm.js","assets/index-DaHR9F1U.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
+const FILES = ["./","assets/index-DjV6r_Fi.js","assets/import.worker-6CksDnpm.js","assets/index-DaHR9F1U.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
 
 /**
  * 新しい版をそろえて保存する。GitHub Pages は10分間のキャッシュを許すので、必ずサーバーから取り直す。
