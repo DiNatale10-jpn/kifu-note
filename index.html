@@ -8,8 +8,27 @@
 <title>棋譜ノート</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
-  <script type="module" crossorigin src="./assets/index-BT8ikNO7.js"></script>
+  <script type="module" crossorigin src="./assets/index-LANAe9LK.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DaHR9F1U.css">
 </head>
-<body><div id="root"></div></body>
+<body><div id="root"><p style="padding:16px">読み込んでいます</p></div>
+<script>
+/* 何が起きても画面を空にしない。アプリ本体が読めないときも動くよう、ここに直接書く */
+function showFailure(detail) {
+  var root = document.getElementById('failure') || document.body.appendChild(document.createElement('div'))
+  root.id = 'failure'
+  root.style.cssText = 'position:fixed;inset:0;padding:24px 16px;background:#fff;color:#1d1916;font:16px/1.6 system-ui;z-index:9'
+  root.innerHTML = '<h1 style="font-size:22px">画面を表示できませんでした</h1><p>棋譜と復習の記録は消えていません。通信できる場所で下のボタンを押すと、アプリの本体だけを取り直します。</p><button style="background:#1d1916;color:#fff">アプリを取り直す</button><p></p>'
+  root.lastChild.textContent = detail
+  root.querySelector('button').onclick = async function () {
+    if (!navigator.onLine) { root.lastChild.textContent = '通信できません。つながる場所でもう一度押してください。'; return }
+    var regs = await navigator.serviceWorker.getRegistrations(), scope = new URL('./', location.href).href
+    await Promise.all(regs.filter(function (r) { return r.scope === scope }).map(function (r) { return r.unregister() }))
+    await Promise.all((await caches.keys()).filter(function (k) { return k.indexOf('kifu-app-') === 0 }).map(function (k) { return caches.delete(k) }))
+    await fetch(scope, { cache: 'reload' })
+    location.replace(scope)
+  }
+}
+addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') showFailure('本体のファイルが見つかりません') }, true)
+</script></body>
 </html>

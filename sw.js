@@ -1,15 +1,32 @@
 // CACHE の版と FILES は、ビルド時に vite.config.ts が埋める
-const CACHE = 'kifu-app-3c5b90e25c'
+const CACHE = 'kifu-app-1bcafddb0e'
 const SHARED = 'kifu-shared'
-const FILES = ["./","assets/index-BT8ikNO7.js","assets/import.worker-6CksDnpm.js","assets/index-DaHR9F1U.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
+const FILES = ["./","assets/index-LANAe9LK.js","assets/import.worker-6CksDnpm.js","assets/index-DaHR9F1U.css","fonts/koma.ttf","fonts/OFL.txt","icon-192.png","icon-512.png","icon-mask.png","manifest.webmanifest"]
+
+/**
+ * 新しい版をそろえて保存する。GitHub Pages は10分間のキャッシュを許すので、必ずサーバーから取り直す。
+ * 入口のページが別の版を指していたら保存せず、今の版を使い続ける(次に開いたときにやり直す)
+ */
+async function install() {
+  const files = await Promise.all(FILES.map(async (f) => {
+    const r = await fetch(new Request(f, { cache: 'reload' }))
+    if (!r.ok) throw new Error(`${f} ${r.status}`)
+    return [f, r]
+  }))
+  const html = await files.find(([f]) => f === './')[1].clone().text()
+  if (!FILES.filter((f) => f.startsWith('assets/index-')).every((f) => html.includes(f))) throw new Error('入口のページが古い')
+  const c = await caches.open(CACHE)
+  await Promise.all(files.map(([f, r]) => c.put(f, r)))
+}
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))
+  e.waitUntil(install().then(() => self.skipWaiting()))
 })
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('kifu-app-') && k !== CACHE).map((k) => caches.delete(k))))
+      // 開いたままの画面が困らないよう、1つ前の版は残す
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('kifu-app-') && k !== CACHE).slice(0, -1).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
 })
@@ -40,5 +57,8 @@ self.addEventListener('fetch', (e) => {
   }
   if (e.request.method !== 'GET') return
   const page = e.request.mode === 'navigate'
-  e.respondWith(caches.open(CACHE).then((c) => c.match(page ? new URL('./', scope) : e.request)).then((hit) => hit || fetch(e.request)))
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE)
+    return (await c.match(page ? new URL('./', scope) : e.request)) || (!page && (await caches.match(e.request))) || fetch(e.request)
+  })())
 })
