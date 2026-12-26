@@ -1,0 +1,34 @@
+{
+  "name": "棋譜ノート",
+  "short_name": "棋譜ノート",
+  "description": "対局の棋譜を取り込み、振り返るためのアプリ",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#efc173",
+  "theme_color": "#efc173",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": ["text/*", "application/zip", "application/x-zip-compressed", "application/octet-stream", ".kif", ".kifu", ".ki2", ".csa", ".txt", ".zip"]
+        }
+      ]
+    }
+  }
+}
